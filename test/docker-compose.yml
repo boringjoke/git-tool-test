@@ -1,0 +1,47 @@
+name: pokecatch
+
+services:
+  frontend:
+    image: "${POKECATCH_IMAGE:-pokecatch:unconfigured}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ && wget -qO /dev/null http://127.0.0.1/original/boot.js"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+    networks:
+      public-gateway:
+        aliases:
+          - pokecatch-frontend
+
+  backend:
+    profiles: ["backend"]
+    image: "${POKECATCH_BACKEND_IMAGE:-pokecatch-backend:unconfigured}"
+    restart: unless-stopped
+    env_file:
+      - path: .env.backend
+        required: false
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      POKECATCH_BIND_ADDRESS: 0.0.0.0
+      POKECATCH_PORT: "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    networks:
+      public-gateway:
+        aliases:
+          - pokecatch-backend
+      shared-backend:
+
+networks:
+  public-gateway:
+    external: true
+    name: public-gateway
+  shared-backend:
+    external: true
+    name: shared-backend
