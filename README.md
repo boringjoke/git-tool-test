@@ -1,4 +1,4 @@
-# Git 桌面工具
+# Git 桌面工具1
 
 基于 Tauri 2、Rust、React 和 TypeScript 的 Windows 桌面应用。当前阶段支持选择本地仓库并查看分支及文件状态。
 
