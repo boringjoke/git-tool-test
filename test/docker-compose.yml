@@ -1,4 +1,4 @@
-name: pokecatch-main-testpush
+name: pokecatch-main-testcommitandpush
 
 services:
   frontend:
